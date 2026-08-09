@@ -65,19 +65,23 @@ try {
 //
 //    Priority:
 //      1. PMS_DATABASE_URL env var (if set)
-//      2. Hardcoded Supabase fallback (the project's production DB)
+//      2. Hardcoded Neon fallback (the project's production DB)
+//
+//    Phase 43.9: Switched from Supabase to Neon PostgreSQL.
+//    The Neon pooler endpoint uses port 5432 (not 6543 like Supabase).
+//    Neon requires sslmode=require&channel_binding=require.
 // ──
 const PG_FALLBACK_URL = process.env.PMS_DATABASE_URL || "";
-// Last-resort hardcoded fallback — the Supabase PostgreSQL pooler URL.
-// This ensures the app ALWAYS connects to PostgreSQL even if .env is reset
+// Neon PostgreSQL pooler URL — the project's production database.
+// This ensures the app ALWAYS connects to Neon even if .env is reset
 // to SQLite by the sandbox AND PMS_DATABASE_URL is not set.
-const PG_HARDCODED_FALLBACK = "postgresql://postgres.zdorfwdodujapdqklcnz:Divyam@745302PMS@aws-1-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=3";
-const DIRECT_HARDCODED_FALLBACK = "postgresql://postgres.zdorfwdodujapdqklcnz:Divyam@745302PMS@aws-1-ap-south-1.pooler.supabase.com:5432/postgres";
+const PG_HARDCODED_FALLBACK = "postgresql://neondb_owner:npg_EqesD1IbXiP0@ep-wispy-frog-azxkuo88-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+const DIRECT_HARDCODED_FALLBACK = "postgresql://neondb_owner:npg_EqesD1IbXiP0@ep-wispy-frog-azxkuo88.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
 
 if (process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith("file:")) {
   // Try PMS_DATABASE_URL first, then hardcoded fallback
   const overrideUrl = PG_FALLBACK_URL.startsWith("postgresql://") ? PG_FALLBACK_URL : PG_HARDCODED_FALLBACK;
-  console.warn("[with-env] DATABASE_URL is SQLite (file:) — overriding with PostgreSQL fallback");
+  console.warn("[with-env] DATABASE_URL is SQLite (file:) — overriding with Neon PostgreSQL fallback");
   process.env.DATABASE_URL = overrideUrl;
   // Also set DIRECT_URL if it's missing or SQLite
   if (!process.env.DIRECT_URL || process.env.DIRECT_URL.startsWith("file:")) {

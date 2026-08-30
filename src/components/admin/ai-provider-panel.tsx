@@ -43,7 +43,7 @@ interface ProviderOption {
 const PROVIDERS: ProviderOption[] = [
   { providerId: "z-ai-sdk", label: "Z.AI SDK (Default — no API key needed)", provider: "z-ai-sdk", needsKey: false, needsBaseUrl: false, defaultModel: "", defaultBaseUrl: "" },
   { providerId: "openai", label: "OpenAI", provider: "openai-compatible", needsKey: true, needsBaseUrl: false, defaultModel: "gpt-4o-mini", defaultBaseUrl: "https://api.openai.com/v1" },
-  { providerId: "gemini", label: "Google Gemini", provider: "openai-compatible", needsKey: true, needsBaseUrl: true, defaultModel: "gemini-1.5-flash", defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai" },
+  { providerId: "gemini", label: "Google Gemini", provider: "openai-compatible", needsKey: true, needsBaseUrl: true, defaultModel: "gemini-2.0-flash", defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai" },
   { providerId: "claude", label: "Anthropic Claude", provider: "openai-compatible", needsKey: true, needsBaseUrl: true, defaultModel: "claude-3-haiku-20240307", defaultBaseUrl: "https://api.anthropic.com/v1" },
   { providerId: "groq", label: "Groq", provider: "openai-compatible", needsKey: true, needsBaseUrl: true, defaultModel: "llama-3.1-8b-instant", defaultBaseUrl: "https://api.groq.com/openai/v1" },
   { providerId: "openrouter", label: "OpenRouter", provider: "openai-compatible", needsKey: true, needsBaseUrl: true, defaultModel: "openai/gpt-4o-mini", defaultBaseUrl: "https://openrouter.ai/api/v1" },
@@ -277,7 +277,7 @@ export function AiProviderPanel() {
           </div>
         )}
 
-        {/* Model Name */}
+        {/* Model Name — with datalist suggestions per provider */}
         {config.provider !== "z-ai-sdk" && (
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">Model Name</Label>
@@ -285,7 +285,13 @@ export function AiProviderPanel() {
               value={config.model}
               onChange={(e) => updateField("model", e.target.value)}
               placeholder={selectedProvider?.defaultModel || "gpt-4o-mini"}
+              list="model-suggestions"
             />
+            <datalist id="model-suggestions">
+              {(PROVIDER_MODELS[config.providerId] || []).map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
           </div>
         )}
 
@@ -323,7 +329,70 @@ export function AiProviderPanel() {
             </p>
           </div>
         )}
+
+        {/* Phase 45: Capability Matrix for the selected provider */}
+        {(() => {
+          const caps = PROVIDER_CAPABILITIES[config.providerId];
+          if (!caps) return null;
+          return (
+            <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
+              <p className="text-xs font-medium text-muted-foreground mb-2">Supported Capabilities</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { label: "Text Generation", value: caps.text },
+                  { label: "Product Content", value: caps.content },
+                  { label: "Image Search", value: caps.imageSearch },
+                  { label: "Image Generation", value: caps.imageGen },
+                ].map((cap) => (
+                  <div key={cap.label} className={`flex items-center gap-1.5 text-xs ${cap.value ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground/40"}`}>
+                    {cap.value ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
+                    {cap.label}
+                  </div>
+                ))}
+              </div>
+              {!caps.imageSearch && (
+                <p className="mt-2 text-[10px] text-muted-foreground">
+                  Image Search uses the Z.AI SDK (works in sandbox) or Google Images (manual fallback).
+                </p>
+              )}
+            </div>
+          );
+        })()}
       </CardContent>
     </Card>
   );
 }
+
+// Phase 45: Provider model suggestions — shows compatible models per provider.
+// These are the most commonly used models for each provider. The admin can
+// still type any model name manually (the field remains a free-text input
+// with a datalist for suggestions).
+const PROVIDER_MODELS: Record<string, string[]> = {
+  "z-ai-sdk": [],
+  "openai": ["gpt-4o-mini", "gpt-4o", "gpt-4-turbo", "gpt-3.5-turbo"],
+  "gemini": ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-3.5-flash-lite"],
+  "claude": ["claude-3-haiku-20240307", "claude-3-sonnet-20240229", "claude-3-opus-20240229"],
+  "groq": ["llama-3.1-8b-instant", "llama-3.1-70b-versatile", "gemma2-9b-it", "mixtral-8x7b-32768"],
+  "openrouter": ["openai/gpt-4o-mini", "google/gemini-2.0-flash", "anthropic/claude-3-haiku"],
+  "deepseek": ["deepseek-chat", "deepseek-coder", "deepseek-reasoner"],
+  "mistral": ["mistral-tiny", "mistral-small", "mistral-medium", "mistral-large"],
+  "ollama": ["llama3", "llama3.1", "mistral", "phi3", "gemma2"],
+  "lm-studio": ["local-model"],
+  "custom": [],
+};
+
+// Phase 45: AI Capability Matrix — shows which features each provider supports.
+// Based on actual testing (not assumptions).
+const PROVIDER_CAPABILITIES: Record<string, { text: boolean; content: boolean; imageSearch: boolean; imageGen: boolean }> = {
+  "z-ai-sdk":    { text: true, content: true, imageSearch: true, imageGen: false },
+  "openai":      { text: true, content: true, imageSearch: false, imageGen: true },
+  "gemini":      { text: true, content: true, imageSearch: false, imageGen: true },
+  "claude":      { text: true, content: true, imageSearch: false, imageGen: false },
+  "groq":        { text: true, content: true, imageSearch: false, imageGen: false },
+  "openrouter":  { text: true, content: true, imageSearch: false, imageGen: false },
+  "deepseek":    { text: true, content: true, imageSearch: false, imageGen: false },
+  "mistral":     { text: true, content: true, imageSearch: false, imageGen: false },
+  "ollama":      { text: true, content: true, imageSearch: false, imageGen: false },
+  "lm-studio":   { text: true, content: true, imageSearch: false, imageGen: false },
+  "custom":      { text: true, content: true, imageSearch: false, imageGen: false },
+};

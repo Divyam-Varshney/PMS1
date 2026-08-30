@@ -1,201 +1,339 @@
 # PMS — Pradeep Medical Store
 
-> Online Pharmacy Platform for Mathura, Uttar Pradesh.
-> Next.js 16 · React 19 · TypeScript · Prisma + PostgreSQL (Neon) · Tailwind CSS 4 · shadcn/ui (New York).
+> **Online Pharmacy Platform** built with Next.js 16, React 19, TypeScript, Prisma (PostgreSQL/Neon), Tailwind CSS 4, and shadcn/ui.
 
 ---
 
-## Overview
+## Project Overview
 
-PMS is a full-stack online pharmacy storefront + admin panel. Customers can
-browse a catalog of medicines, upload prescriptions, place orders with
-delivery-zone-aware shipping, pay via Razorpay / COD, and track their orders.
-Admins get a complete management console for products, brands, categories,
-orders, customers, deals, vouchers, delivery zones, payment methods,
-prescription verification, AI-powered health assistant, App Notifications,
-AI Email Marketing, and a BI Dashboard with AI insights.
+PMS (Pradeep Medical Store) is a full-featured online pharmacy platform serving the Mathura, India area. It enables customers to browse medicines, upload prescriptions, place orders for home delivery, and manage their health needs online. The admin panel provides complete business management — from inventory and orders to analytics, AI-powered product content, and notification systems.
 
-## Tech Stack
+### Who Uses It
+- **Customers**: Browse products, search medicines, upload prescriptions, place orders, track deliveries, leave reviews
+- **Admins**: Manage products, brands, categories, orders, prescriptions, customers, reviews, notifications, templates, and settings
+- **Super Admins**: Full access including admin management and system configuration
 
-| Layer            | Choice                                                      |
-| ---------------- | ----------------------------------------------------------- |
-| Framework        | Next.js 16 (App Router) — Turbopack dev bundler             |
-| Language         | TypeScript 5 (strict)                                       |
-| Database         | PostgreSQL on Neon (pooler)                                |
-| ORM              | Prisma 6.x                                                  |
-| Styling          | Tailwind CSS 4 + shadcn/ui (New York) + Lucide icons        |
-| State            | Zustand (client) + TanStack Query (server)                 |
-| Animation        | Framer Motion                                               |
-| Auth             | Custom OTP-based flow, scrypt + HMAC-SHA256 session tokens  |
-| Payments         | Razorpay + Cash on Delivery                                |
-| AI               | Z.AI SDK (GLM) — hardcoded fallback for production          |
-| Push             | Web Push API + VAPID + Service Worker (PWA)                 |
-| Storage          | Cloudflare R2 (S3-compatible)                               |
-| Emails           | Nodemailer + premium dark-themed HTML templates             |
-
-## Project Structure
-
+### Architecture
 ```
-prisma/
-├── schema.prisma          # 39 models, PostgreSQL
-└── seed.ts                # Demo data (admin, products, vouchers...)
-public/                    # Static assets (icons, manifest, sw.js, robots.txt)
-scripts/                   # with-env.mjs, gen-vapid.mjs, auto-commit.sh
-src/
-├── app/
-│   ├── api/               # 171 API routes
-│   ├── admin/             # Admin panel (dynamic imports all 28 views)
-│   ├── p/[slug]/          # SEO product page (SSG)
-│   ├── products/[slug]/   # Product redirect page
-│   ├── layout.tsx        # Root layout (SWRegister, SonnerToaster)
-│   ├── page.tsx          # Customer SPA router (hash-based routing)
-│   └── globals.css       # Tailwind 4 + premium polish
-├── components/
-│   ├── admin/            # 28 views + AdminLayout + admin-store
-│   ├── customer/         # 41 components (home, shop, product, cart, etc.)
-│   ├── shared/           # 8 shared (product-card, reviews, sw-register)
-│   └── ui/               # 28 shadcn/ui components
-└── lib/                  # 30 modules (auth, db, AI, push, notifications, etc.)
+Customer Browser ←→ Vercel CDN ←→ Next.js Serverless Functions ←→ Neon PostgreSQL
+                                    ↓
+                              Cloudflare R2 (images/storage)
+                                    ↓
+                              AI Provider (Gemini/Groq/OpenAI)
+                                    ↓
+                              SMTP (email) + Web Push (notifications)
 ```
 
-## Key Features
+---
 
-### Customer Portal
-- Homepage with hero, categories, brands, featured products, deals, bundles
-- Shop page with infinite scroll, advanced filters, sort
-- Product detail with gallery, reviews, recommendations
-- Cart with voucher application, loyalty redemption
-- Checkout with Razorpay / COD, delivery zone matching
-- OTP-based authentication (email + phone)
-- Prescription upload + manual medicine request
-- Wishlist, order tracking, address management
-- PMS AI Health Assistant widget
-- PWA with push notifications (App Notifications)
+## Technology Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript 5 |
+| Runtime | Node.js 24 / Bun |
+| Database | PostgreSQL (Neon) via Prisma ORM |
+| Styling | Tailwind CSS 4 + shadcn/ui (New York) |
+| State | Zustand (client) + TanStack Query (server) |
+| Auth | Custom (scrypt + HMAC-SHA256 + httpOnly cookies) |
+| AI | Z.AI SDK + OpenAI-compatible providers (Gemini, Groq, OpenAI, etc.) |
+| Email | Nodemailer (SMTP) |
+| Push Notifications | Web Push API (VAPID) |
+| PDF | jsPDF + autoTable |
+| Icons | Lucide React |
+| Animations | Framer Motion (customer) + CSS (admin) |
+
+---
+
+## Features
+
+### Customer Website
+- Homepage with hero, categories, featured products, brands, deals
+- Product catalog with search, filters (category, brand, price, prescription)
+- Product detail pages with gallery, reviews, related products
+- Shopping cart with voucher/loyalty redemption
+- Checkout with delivery zone matching
+- Prescription upload + manual medicine requests
+- Customer accounts (profile, addresses, order history, wishlist)
+- App notifications (push notifications via PWA)
+- Reviews and ratings
 
 ### Admin Panel
-- **BI Dashboard** — 15-section analytics with AI insights, profit tracking, sales forecast
-- **Products** — Full CRUD, bulk import/export, AI content generation, gallery manager
-- **Orders** — Enterprise order management with timeline, smart status workflow, payment management, bulk actions
-- **Customers** — Full CRM with loyalty, order history, addresses
-- **Templates** — 3 channels: Customer Email (23), Admin Email (6), App Notifications (21)
-- **Apps Notification's Center** — AI campaign generator, product selection, broadcast to all customers
-- **AI Email Marketing** — Multi-product campaigns, HTML email generation, broadcast + test send
-- **Reviews** — AI moderation, AI reply generation, image uploads, analytics
-- **Settings** — Store info with master logo, SMTP, storage (R2), AI config, SEO, theme, hero
-- **Brands & Categories** — Brand visibility (logo required for public), image management
-- **Delivery Zones** — Zone-based charges, minimum order rules
-- **Payment Methods** — Razorpay, COD, UPI/QR with test connectivity
-- **Vouchers, Deals, Offers, Campaigns** — Full promotional toolkit
-- **Reports** — Sales + product analytics with CSV export
-- **Admin Management** — 25 granular permissions, role-based access
-- **Security** — Admin login alert email, error logging, backup management
+- Dashboard with revenue/profit analytics + AI insights
+- Product management (CRUD, gallery, bulk operations, CSV import/export)
+- Brand & Category management
+- Order management (full lifecycle, invoice PDF, status tracking)
+- Prescription verification workflow
+- Manual medicine request processing
+- Customer management with order history
+- Review moderation (AI-assisted)
+- App Notification Center (templates, broadcast, scheduling)
+- Email template management
+- AI integration (provider profiles, model selection, capability matrix)
+- Error logs (client-side error capture)
+- Settings (store, SMTP, SEO, storage, AI, hero, auth, notifications)
+- Vouchers, deals, offers, campaigns
+- Delivery zones, payment methods
+- Admin user management with role-based permissions
 
-### Core System
-- **39 Prisma models** with 96 indexes
-- **171 API routes** with auth protection on all admin routes
-- **Real mobile push notifications** via Web Push API + VAPID + service worker
-- **AI integration** with 4-priority config loader (env → file → DB → hardcoded fallback)
-- **Premium dark-themed email templates** (27 templates)
-- **Cloudflare R2** storage for product images, prescriptions, branding
-- **Admin login security** — email notification with IP, browser, device, OS
-- **Smart status workflow** — prevents invalid order transitions
-- **Payment management** — 7 payment statuses with auto email + push triggers
+---
 
-## Getting Started
+## Database
 
-### Prerequisites
-- Node.js 18+ / Bun
-- PostgreSQL database (Neon, Supabase, or local)
-- Cloudflare R2 account (for image storage) — optional, local storage works for dev
+- **Technology**: PostgreSQL hosted on Neon (ap-southeast-1)
+- **ORM**: Prisma 6.x
+- **Schema**: 29+ models including Product, Order, Customer, Admin, Brand, Category, Prescription, ManualRequest, Review, Voucher, Deal, NotificationTemplate, ErrorLog, etc.
+- **Connection**: Via Neon pooler (port 5432) with `sslmode=require&channel_binding=require`
+- **Setup**: `bun run db:push` (pushes schema to Neon) or `bun run db:seed` (seeds sample data)
 
-### Installation
+### Key Environment Variables
+```
+DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
+DIRECT_URL=postgresql://user:pass@host/db?sslmode=require
+AUTH_SECRET=<32-byte-hex-string>
+```
+
+---
+
+## AI System
+
+### Architecture
+The AI system uses a provider abstraction layer. The admin configures one active provider in Settings → AI. All AI features (content generation, image search, marketing) use this provider.
+
+### Provider Profiles
+- **Z.AI SDK** (default, no API key — sandbox only)
+- **Google Gemini** (OpenAI-compatible)
+- **OpenAI**
+- **Groq**
+- **Anthropic Claude**
+- **DeepSeek**
+- **Mistral**
+- **OpenRouter**
+- **Ollama** (self-hosted)
+- **LM Studio** (local)
+- **Custom** (any OpenAI-compatible API)
+
+Each provider's config is saved as a profile in localStorage — switching providers preserves settings.
+
+### Capability Matrix
+| Provider | Text Gen | Product Content | Image Search | Image Gen |
+|----------|---------|----------------|-------------|----------|
+| Z.AI SDK | ✅ | ✅ | ✅ | ❌ |
+| Gemini | ✅ | ✅ | ❌* | ✅ |
+| OpenAI | ✅ | ✅ | ❌* | ✅ |
+| Groq | ✅ | ✅ | ❌* | ❌ |
+| Others | ✅ | ✅ | ❌* | ❌ |
+
+*Image Search uses the Z.AI SDK (works in sandbox) or Google Images (manual fallback link in production).
+
+### Features
+- **Product Content Generator**: AI generates product title, description, highlights, composition, usage instructions
+- **Product Image Search**: Searches trusted pharmacy sources for real product packaging photos (Z.AI SDK in sandbox, Google Images fallback in production)
+- **AI Marketing**: Generate + broadcast marketing emails
+- **AI Review Moderation**: Auto-approve or flag reviews
+
+---
+
+## App Notifications
+
+- **Automatic notifications**: Order placed, confirmed, packed, out for delivery, delivered
+- **Notification templates**: Editable in Admin → Templates
+- **App Notification Center**: Admin can broadcast + schedule notifications
+- **Customer settings**: Customers can enable/disable notification types
+- **PWA**: Service worker + push subscription via VAPID keys
+
+---
+
+## Email System
+
+- **Customer templates**: Order confirmation, OTP, shipping, delivery, password reset
+- **Admin templates**: New order, low stock, prescription uploaded
+- **Template management**: Admin → Templates (edit subject + body)
+- **Sending**: Nodemailer with SMTP (Gmail, Resend, or custom SMTP)
+
+---
+
+## Admin Panel Modules
+
+| Module | Description |
+|--------|-------------|
+| Dashboard | Revenue/profit analytics, AI insights, alerts |
+| Products | CRUD, gallery, bulk operations, CSV import/export |
+| Brands | CRUD, logos, featured brands |
+| Categories | CRUD, hierarchy, images |
+| Orders | Full lifecycle, invoice PDF, status timeline |
+| Prescriptions | Upload, verify, convert to order |
+| Manual Requests | Source unavailable medicines |
+| Customers | Profiles, order history, loyalty |
+| Reviews | Moderation, AI-assisted |
+| App Notifications | Templates, broadcast, analytics |
+| Vouchers | Create, track usage |
+| Deals | Today's deals management |
+| Offers | Banners, promotional content |
+| Campaigns | Marketing campaigns |
+| AI Marketing | Email generation + broadcast |
+| Newsletter | Subscriber management |
+| Settings | Store, SMTP, SEO, storage, AI, hero, auth |
+| Error Logs | Client-side error capture |
+| Admins | User management, roles, permissions |
+
+---
+
+## Environment Setup
+
+### Required Environment Variables
 
 ```bash
-# Clone the repository
+# Database (Neon PostgreSQL)
+DATABASE_URL="postgresql://user:pass@ep-xxx.neon.tech/db?sslmode=require&channel_binding=require"
+DIRECT_URL="postgresql://user:pass@ep-xxx.neon.tech/db?sslmode=require"
+
+# Auth (generate: openssl rand -hex 32)
+AUTH_SECRET="your-32-byte-hex-secret"
+
+# Cookie secure flag (false for localhost, true for production)
+COOKIE_SECURE="false"
+
+# Admin URL
+ADMIN_URL="https://yourdomain.com/admin"
+
+# AI Provider (optional — Z.AI SDK works by default in sandbox)
+# Z_AI_BASE_URL="https://internal-api.z.ai/v1"
+# Z_AI_API_KEY="your-key"
+# Z_AI_TOKEN="your-token"
+
+# OR set an OpenAI-compatible provider:
+# OPENAI_API_KEY="your-key"
+# OPENAI_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"
+# OPENAI_MODEL="gemini-2.0-flash"
+
+# Web Push (VAPID) — generate: bun run scripts/gen-vapid.mjs
+VAPID_PUBLIC_KEY="your-public-key"
+VAPID_PRIVATE_KEY="your-private-key"
+VAPID_SUBJECT="mailto:admin@yourdomain.com"
+
+# SMTP (email)
+# Configure via Admin → Settings → SMTP (stored in DB)
+```
+
+### Development Setup
+
+```bash
+# 1. Clone the repository
 git clone https://github.com/Divyam-Varshney/PMS1.git
 cd PMS1
 
-# Install dependencies
+# 2. Install dependencies
 bun install
 
-# Copy environment file and configure
+# 3. Set up environment variables
 cp .env.example .env
-# Edit .env with your database URL, auth secret, and VAPID keys
+# Edit .env with your Neon DATABASE_URL and AUTH_SECRET
 
-# Generate VAPID keys for push notifications
-bun run scripts/gen-vapid.mjs
-
-# Push database schema
+# 4. Push database schema
 bun run db:push
 
-# Start development server
+# 5. (Optional) Seed sample data
+bun run db:seed
+
+# 6. Start dev server
 bun run dev
+# → http://localhost:3000
+
+# Default admin login:
+# Email: admin@pradeepmedical.com
+# Password: admin123
 ```
 
-### Environment Variables
-
-See `.env.example` for all required variables:
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL pooler URL (with `?pgbouncer=true`) |
-| `DIRECT_URL` | Yes | PostgreSQL direct URL (for migrations) |
-| `AUTH_SECRET` | Yes | HMAC token signing secret (`openssl rand -hex 32`) |
-| `VAPID_PUBLIC_KEY` | Yes | Web Push public key (generate with `gen-vapid.mjs`) |
-| `VAPID_PRIVATE_KEY` | Yes | Web Push private key |
-| `VAPID_SUBJECT` | No | Default: `mailto:admin@pradeepmedicalstore.in` |
-| `Z_AI_*` | No | AI config (optional — hardcoded fallback works) |
-| `COOKIE_SECURE` | No | Default: `false` (set `true` for HTTPS production) |
-
-### Admin Access
-
-Default admin credentials (from seed):
-- Email: `admin@pradeepmedical.com`
-- Password: `admin123`
-
-## Production Deployment (Vercel)
+### Production Setup (Vercel)
 
 1. Push to GitHub
 2. Import project in Vercel
-3. Add environment variables (DATABASE_URL, DIRECT_URL, AUTH_SECRET, VAPID_*)
-4. Deploy — AI works automatically (hardcoded Z.AI fallback)
-5. Configure SMTP in Admin → Settings → SMTP
-6. Configure R2 storage in Admin → Settings → Storage
-7. Upload logo in Admin → Settings → Store Information
+3. Set environment variables in Vercel dashboard:
+   - `DATABASE_URL` (Neon pooler URL)
+   - `DIRECT_URL` (Neon direct URL)
+   - `AUTH_SECRET` (32-byte hex)
+   - `COOKIE_SECURE` = `true`
+   - `ADMIN_URL` = `https://yourdomain.com/admin`
+   - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   - Optional: `Z_AI_*` or `OPENAI_*` for AI features
+4. Deploy
 
-## Security
+---
 
-- All 101 admin API routes have `getAdminFromRequest()` auth check
-- OTP rate limiting (5 attempts max)
-- httpOnly + secure + sameSite=lax cookies
-- sanitizeHtml() on all `dangerouslySetInnerHTML`
-- Prisma parameterized queries (no SQL injection)
-- Security headers: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
-- Admin login alert email (IP, browser, device, OS)
-- File upload validation (MIME + size)
+## Deployment
 
-## Performance
+The app is deployed on Vercel:
+- **URL**: https://pms-1-nine.vercel.app
+- **Customer site**: `/`
+- **Admin panel**: `/admin`
+- **Bundler**: Webpack (for memory stability in sandbox)
+- **Output**: Standalone
+- **Region**: hkg1 (Hong Kong)
 
-- Dashboard cached (60s analytics, 5min AI insights)
-- 31 admin + 24 customer dynamic imports (code splitting)
-- 47/80 homepage images lazy loaded
-- 96 Prisma indexes
-- WebP image optimization
-- API response times: 0.2-0.7s (customer), 0.2-2.5s (admin)
+---
 
-## Scripts
+## Troubleshooting
 
-| Script | Description |
-|--------|-------------|
-| `bun run dev` | Start dev server (port 3000) |
-| `bun run build` | Production build |
-| `bun run start` | Start production server |
-| `bun run lint` | ESLint check |
-| `bun run db:push` | Push Prisma schema to database |
-| `bun run db:seed` | Seed demo data |
-| `bun run db:studio` | Prisma Studio |
-| `bun run scripts/gen-vapid.mjs` | Generate VAPID keys |
+### Database Connection Failure
+- Verify `DATABASE_URL` starts with `postgresql://` (not `file:`)
+- Check Neon is not in sleep mode (Neon free tier auto-suspends)
+- Verify `sslmode=require` is in the connection string
+- Run `bun run db:push` to verify schema sync
+
+### Storage Failure
+- Check Admin → Settings → Storage for provider config
+- R2 credentials may expire — switch to "local" provider for dev
+- Verify bucket public access is enabled
+
+### AI Provider Failure
+- Check Admin → Settings → AI for provider config
+- Verify API key is valid (use "Test Connection" button)
+- Image Search requires Z.AI SDK (sandbox) or Google Images (manual)
+- Gemini/Groq/OpenAI don't have native web image search
+
+### Image Search Failure
+- In sandbox: Z.AI SDK should work automatically
+- In production: set `Z_AI_*` env vars OR use Google Images fallback link
+- Check the AI capability matrix in Settings → AI
+
+### Email Failure
+- Configure SMTP in Admin → Settings → SMTP
+- For Gmail: use App Password (not regular password)
+- For Resend: set senderEmail to a verified domain
+
+### Build Failure
+- Run `bun run lint` to check for errors
+- TypeScript errors are ignored at build (`ignoreBuildErrors: true`)
+- Use `--webpack` flag (not `--turbo`) for sandbox memory stability
+
+---
+
+## Maintenance
+
+### Regular Tasks
+- Monitor error logs (Admin → Error Logs)
+- Check low-stock products (Dashboard → Inventory Alerts)
+- Review pending prescriptions + manual requests
+- Backup database (Neon dashboard → Branch → Backup)
+
+### Security
+- Change default admin password after first login
+- Set `AUTH_SECRET` in production
+- Set `COOKIE_SECURE=true` in production
+- Review admin permissions regularly
+- Keep dependencies updated (`bun update`)
+
+### Performance
+- Catalog APIs are cached (60s TTL via `okCached`)
+- Dashboard analytics cached (60s)
+- Settings cached in-process (5s)
+- Auth identity cached (30s)
+- Product images lazy-loaded with branded placeholder fallback
+
+---
 
 ## License
 
-Proprietary — Pradeep Medical Store, Mathura
+Proprietary — Pradeep Medical Store. All rights reserved.

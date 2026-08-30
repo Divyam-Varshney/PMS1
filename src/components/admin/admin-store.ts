@@ -36,8 +36,6 @@ export type AdminView =
   | { name: "deals" }
   | { name: "newsletter" }
   | { name: "campaigns" }
-  | { name: "backups" }
-  | { name: "database" }
   | { name: "error-logs" }
   | { name: "ai-marketing" }
   | { name: "app-notification-center" };

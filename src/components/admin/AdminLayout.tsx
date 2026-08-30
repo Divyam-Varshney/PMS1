@@ -57,8 +57,6 @@ import {
   Sun,
   Moon,
   ScrollText,
-  HardDrive,
-  Database,
   Sparkles,
   Bell,
 } from "lucide-react";
@@ -148,8 +146,6 @@ const NAV_GROUPS: Array<{
   {
     label: "System",
     items: [
-      { view: { name: "backups" }, icon: HardDrive, label: "Backups", permission: "backups" },
-      { view: { name: "database" }, icon: Database, label: "Database", permission: "database" },
       { view: { name: "notification-templates" }, icon: FileText, label: "Templates", permission: "templates" },
       { view: { name: "settings" }, icon: Settings, label: "Settings", permission: "settings" },
       { view: { name: "admins" }, icon: UserCog, label: "Admins", permission: "admins" },
@@ -192,8 +188,6 @@ const TITLE_MAP: Record<string, string> = {
   settings: "Settings",
   admins: "Admins",
   reports: "Reports",
-  backups: "Backups",
-  database: "Database",
   campaigns: "Campaigns",
   "error-logs": "Error Logs",
   "ai-marketing": "AI Email Marketing",
@@ -612,6 +606,13 @@ export function AdminLayout({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  // Phase 45: Initialize client-side error capture for the admin panel
+  useEffect(() => {
+    import("@/lib/error-capture").then(({ initErrorCapture }) => {
+      initErrorCapture({ module: "admin-spa" });
+    });
   }, []);
 
   // E7: Restore saved dark mode preference on mount

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import { useEffect } from "react";
 import Link from "next/link";
+import { captureError } from "@/lib/error-capture";
 
 export default function Error({
   error,
@@ -20,6 +21,8 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error("App error:", error);
+    // Phase 45: Log the error to the ErrorLog table so admins can see it
+    captureError(error, { module: "customer-app", severity: "error" });
   }, [error]);
 
   return (

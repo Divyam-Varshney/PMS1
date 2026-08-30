@@ -10,6 +10,7 @@
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
+import { captureError } from "@/lib/error-capture";
 
 export default function GlobalError({
   error,
@@ -20,6 +21,8 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("Global error:", error);
+    // Phase 45: Log the error to the ErrorLog table
+    captureError(error, { module: "global", severity: "critical" });
   }, [error]);
 
   return (

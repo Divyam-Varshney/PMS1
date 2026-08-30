@@ -50,8 +50,6 @@ const OffersView = dynamic(() => import("@/components/admin/views/OffersView").t
 const NewsletterView = dynamic(() => import("@/components/admin/views/NewsletterView").then(m => ({ default: m.NewsletterView })), { ssr: false });
 const DealsView = dynamic(() => import("@/components/admin/views/DealsView").then(m => ({ default: m.DealsView })), { ssr: false });
 const NotificationsView = dynamic(() => import("@/components/admin/views/NotificationsView").then(m => ({ default: m.NotificationsView })), { ssr: false });
-const BackupsView = dynamic(() => import("@/components/admin/views/BackupsView").then(m => ({ default: m.BackupsView })), { ssr: false });
-const DatabaseView = dynamic(() => import("@/components/admin/views/DatabaseView").then(m => ({ default: m.DatabaseView })), { ssr: false });
 const CampaignsView = dynamic(() => import("@/components/admin/views/CampaignsView").then(m => ({ default: m.CampaignsView })), { ssr: false });
 const ErrorLogsView = dynamic(() => import("@/components/admin/views/ErrorLogsView").then(m => ({ default: m.ErrorLogsView })), { ssr: false });
 const AiMarketingView = dynamic(() => import("@/components/admin/views/AiMarketingView").then(m => ({ default: m.AiMarketingView })), { ssr: false });
@@ -160,10 +158,6 @@ function AdminContent({ admin }: { admin: AdminInfo }) {
       return <NewsletterView />;
     case "notifications":
       return <NotificationsView />;
-    case "backups":
-      return <BackupsView />;
-    case "database":
-      return <DatabaseView />;
     case "campaigns":
       return <CampaignsView />;
     case "error-logs":

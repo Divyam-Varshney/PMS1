@@ -28,13 +28,19 @@ import { useCustomer } from "./use-customer";
 import { useUI } from "@/lib/store";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Lock, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { initErrorCapture } from "@/lib/error-capture";
 
 export function CustomerLayout({ children }: { children: ReactNode }) {
   const { settings, isStoreOpen, storeStatusMessage } = usePublicSettings();
   const { isAuthenticated } = useCustomer();
   const navigate = useUI((s) => s.navigate);
   const [dismissedBanner, setDismissedBanner] = useState(false);
+
+  // Phase 45: Initialize client-side error capture on mount
+  useEffect(() => {
+    initErrorCapture({ module: "customer-spa" });
+  }, []);
 
   // Top-banner + custom offers render here in the layout (hero + mid-banner
   // are rendered inside HomeView so they can replace/insert into the page).
